@@ -8,7 +8,7 @@ class BackupSystem {
     this.BACKUP_KEYS = [
       'salaryRecords',
       'employees',
-      'parceiroRegistros',
+      'parceiroRegistros', 'parceiroConfig',
       'parceiroPrecos',
       'parceiroPrecosGelo',
       'vendasDia',
@@ -330,7 +330,7 @@ class BackupSystem {
         } catch(e){} 
       }
       const employees = localStorage.getItem('employees'); if (employees) { try { stats.recordsCount.employees = JSON.parse(employees).length; } catch(e){} }
-      const parceiroRegistros = localStorage.getItem('parceiroRegistros'); if (parceiroRegistros) { try { const r = JSON.parse(parceiroRegistros); stats.recordsCount.parceiroRegistros = (r.Coco?.length||0)+(r.Pastel?.length||0)+(r.Gelo?.length||0); } catch(e){} }
+      const parceiroRegistros = localStorage.getItem('parceiroRegistros'); if (parceiroRegistros) { try { const r = JSON.parse(parceiroRegistros); stats.recordsCount.parceiroRegistros = Object.values(r).flat().length; } catch(e){} }
       const vendasDia = localStorage.getItem('vendasDia'); if (vendasDia) { try { stats.recordsCount.vendas = JSON.parse(vendasDia).length; } catch(e){} }
 
       const backups = JSON.parse(localStorage.getItem('autoBackups') || '[]'); stats.autoBackupsCount = backups.length; if (backups.length) stats.lastBackup = new Date(backups[backups.length-1].timestamp).toLocaleString('pt-BR');
