@@ -473,6 +473,7 @@ class SalaryTracker {
     hideModal(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
+        if (modalId === 'confirmation-modal' && window.limparPendenciasParceiros) window.limparPendenciasParceiros();
         modal.classList.add('hidden');
         modal.style.display = 'none';
         document.body.style.overflow = '';
@@ -874,7 +875,7 @@ renderRecords() {
         let csv = 'Funcionário,Data,Valor,Observações,Status\n';
         
         filteredRecords.forEach(record => {
-            const date = new Date(record.date).toLocaleDateString('pt-BR');
+            const date = record.date.split('-').reverse().join('/');
             const amount = record.amount.toFixed(2).replace('.', ',');
             const status = record.paid ? 'Pago' : 'Pendente';
             const note = (record.note || '').replace(/,/g, ';').replace(/"/g, '""');
@@ -940,7 +941,7 @@ renderRecords() {
         `;
         
         filteredRecords.forEach(record => {
-            const date = new Date(record.date).toLocaleDateString('pt-BR');
+            const date = record.date.split('-').reverse().join('/');
             const amountClass = record.amount >= 0 ? 'positive' : 'negative';
             const rowClass = record.paid ? 'paid' : '';
             
