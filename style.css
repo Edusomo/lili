@@ -1831,3 +1831,52 @@ select.form-control {
 }
 
 /* ----- end moved styles ----- */
+
+/* ===== Pop-ups ===== */
+.modal { z-index: 3000; }
+.modal__overlay { background: rgba(10, 30, 34, 0.6); backdrop-filter: blur(3px); padding: 16px; box-sizing: border-box; }
+.modal__content {
+  width: 100%; max-width: 420px; min-width: 0; box-sizing: border-box;
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  overflow-y: auto; padding: 0 20px 20px;
+  border: 1px solid var(--color-border); border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  display: block;
+}
+.modal__content--wide { max-width: 720px; }
+/* faixa de título */
+.modal__content > h3 {
+  margin: 0 -20px 16px; padding: 14px 20px;
+  background: #17666f; color: #fff; text-align: center; font-size: var(--font-size-lg);
+}
+.modal__content > h3 button { color: #fff !important; }
+.modal__content > p { margin-bottom: 8px; }
+.modal__content .edit-form { gap: 12px; }
+.modal__content .form-group { margin-bottom: 0; }
+.modal__content .form-control { border: 1px solid rgba(98, 108, 113, 0.55); border-radius: 10px; }
+.modal__content .form-control:focus { border-color: var(--color-primary); box-shadow: var(--focus-ring); }
+/* botões sempre à vista */
+.modal__actions {
+  position: sticky; bottom: -20px; z-index: 1;
+  margin: 16px -20px -20px; padding: 12px 20px;
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+}
+.modal__actions .btn { flex: 1; min-height: 44px; justify-content: center; }
+
+/* ===== Vendas ===== */
+#form-venda-dia { display: grid !important; grid-template-columns: 1fr 1fr; }
+#form-venda-dia label:nth-of-type(3), #form-venda-dia button { grid-column: 1 / -1; }
+#lista-venda-dia .venda-mes { display: flex; justify-content: space-between; margin: 20px 4px 8px; text-transform: capitalize; }
+#lista-venda-dia .venda-item { display: flex; flex-direction: row; align-items: center; gap: 12px; margin-bottom: 8px; padding: 10px 12px; background: var(--color-surface); border: 1px solid var(--color-card-border); border-radius: 14px; }
+.venda-dia { width: 48px; display: flex; flex-direction: column; align-items: center; padding: 4px 0; border-radius: 10px; background: #17666f; color: #fff; line-height: 1.2; }
+.venda-info { flex: 1; min-width: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.venda-info small { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.venda-acao { width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--color-secondary); cursor: pointer; }
+#cfg-lista .cfg-parc { min-width: 0; margin: 0 0 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#cfg-lista .cfg-parc label { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; margin: 0; font-size: var(--font-size-sm); }
+#cfg-lista .cfg-parc .form-control { width: 100%; box-sizing: border-box; text-align: left; }
+#cfg-lista .cfg-parc .cfg-dual { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+.cfg-um, .cfg-dois { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cfg-um[hidden], .cfg-dois[hidden] { display: none; }
+.cfg-remover { grid-column: 1 / -1; background: none; border: 0; color: var(--color-error); cursor: pointer; }
+#parceiro-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
