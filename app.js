@@ -1,3 +1,6 @@
+function escaparHTML(t) {
+  return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 class SalaryTracker {
     constructor() {
         // Flag para controlar se está inicializando
@@ -699,7 +702,7 @@ renderRecords() {
                             R$ ${amount.toFixed(2)}
                         </div>
                     </div>
-                    ${record.note ? `<div class="record-item__note">📝 ${record.note}</div>` : ''}
+                    ${record.note ? `<div class="record-item__note">📝 ${escaparHTML(record.note)}</div>` : ''}
                     <div class="record-item__actions">
                         <button class="btn btn--secondary" onclick="window.salaryTracker.editRecord('${record.id}')">
                             ✏️ Editar
@@ -950,7 +953,7 @@ renderRecords() {
                     <td>${record.employee}</td>
                     <td>${date}</td>
                     <td class="${amountClass}">R$ ${record.amount.toFixed(2)}</td>
-                    <td>${record.note || '-'}</td>
+                    <td>${escaparHTML(record.note || '-')}</td>
                     <td>${record.paid ? 'Pago' : 'Pendente'}</td>
                 </tr>
             `;
@@ -1286,7 +1289,7 @@ function updateEmployeeSuggestionsModal() {
   ['Coco', 'Pastel', 'Gelo'].forEach(parc => {
     html += `<h3>${parc}</h3><ul>`;
     (registrosParceiros[parc] || []).forEach(reg => {
-      html += `<li>${reg.data} - ${reg.quantidade} x R$${reg.preco} ${reg.observacao ? '- ' + reg.observacao : ''}</li>`;
+      html += `<li>${reg.data} - ${reg.quantidade} x R$${reg.preco} ${reg.observacao ? '- ' + escaparHTML(reg.observacao) : ''}</li>`;
     });
     html += '</ul>';
   });
