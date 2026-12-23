@@ -1880,3 +1880,26 @@ select.form-control {
 .cfg-um[hidden], .cfg-dois[hidden] { display: none; }
 .cfg-remover { grid-column: 1 / -1; background: none; border: 0; color: var(--color-error); cursor: pointer; }
 #parceiro-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+
+/* ===== Gráfico em tela cheia ===== */
+.grafico-barra { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
+#grafico-janela, .grafico-slide { display: none; }
+#caixa-grafico.cheia { position: fixed; inset: 0; z-index: 2500; display: flex; flex-direction: column; box-sizing: border-box; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--color-surface); }
+.cheia #grafico-janela { display: block; width: auto; margin-right: auto; }
+.cheia .grafico-area { flex: 1; min-height: 0; position: relative; }
+.cheia #grafico-vendas-dia { max-width: none !important; margin: 0 !important; }
+.cheia .grafico-slide { display: block; text-align: center; }
+.cheia .grafico-area { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.cheia #grafico-trilho { position: relative; height: 100%; }
+
+/* ===== Registros pagos ===== */
+.record-item--pago { background: var(--color-secondary); filter: grayscale(1); opacity: 0.65; }
+.selo-pago { font-size: var(--font-size-sm); font-weight: 600; }
+.mini-lixo { float: right; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+
+/* ===== Filtro por data ===== */
+#painel-filtro { max-width: 480px; }
+#painel-filtro[hidden] { display: none !important; }
+#painel-filtro-vendas[hidden] { display: none !important; }
+#vendas .vendas-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 8px 0 16px; }
+#vendas .vendas-buttons .btn { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding-inline: 4px; justify-content: center; white-space: nowrap; }
