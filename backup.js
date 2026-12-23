@@ -8,7 +8,7 @@ class BackupSystem {
     this.BACKUP_KEYS = [
       'salaryRecords',
       'employees',
-      'parceiroRegistros', 'parceiroConfig',
+      'parceiroRegistros', 'parceiroConfig', 'parceiroHistorico',
       'parceiroPrecos',
       'parceiroPrecosGelo',
       'vendasDia',
