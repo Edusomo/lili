@@ -1296,3 +1296,43 @@ function updateEmployeeSuggestionsModal() {
   container.innerHTML = html;
 }
 });
+
+// Sugestões de valor: os valores mais repetidos do funcionário
+(() => {
+  const modal = document.getElementById('modal-add-record');
+  const nome = document.getElementById('add-employee');
+  const valor = document.getElementById('add-amount');
+  if (!modal || !nome || !valor) return;
+  const caixa = document.createElement('div');
+  caixa.id = 'amount-suggestions';
+  caixa.className = 'employee-suggestions';
+  valor.parentElement.appendChild(caixa);
+  let aberto = false;
+
+  function sugerir() {
+    caixa.innerHTML = '';
+    if (!aberto || !window.salaryTracker) return;
+    const quem = nome.value.trim().toLowerCase();
+    const vezes = new Map();
+    // conta todos os lançamentos do funcionário, pagos ou não; no empate vale o mais recente
+    window.salaryTracker.records
+      .filter(r => !r.invisivel && r.amount > 0 && r.employee.trim().toLowerCase() === quem)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .forEach(r => vezes.set(r.amount, (vezes.get(r.amount) || 0) + 1));
+    [...vezes].sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([v]) => {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'employee-suggestion-btn';
+      botao.textContent = v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      botao.onclick = () => { valor.value = v.toFixed(2); };
+      caixa.appendChild(botao);
+    });
+  }
+
+  valor.addEventListener('focus', () => { aberto = true; sugerir(); });
+  nome.addEventListener('input', sugerir);
+  // tocar num nome sugerido também atualiza os valores
+  document.getElementById('employee-suggestions-modal').addEventListener('click', sugerir);
+  const limpar = () => { aberto = false; caixa.innerHTML = ''; };
+  document.getElementById('form-add-record').addEventListener('reset', limpar);
+})();
