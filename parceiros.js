@@ -1003,126 +1003,39 @@ function calcularVendasPorMesAno() {
 }
 
 function preencherTabelaComparacao() {
-  const vendasPorMesAno = calcularVendasPorMesAno();
-  const tbody = document.getElementById('tbody-comparacao-vendas');
-  if (!tbody) return;
-  
-  tbody.innerHTML = '';
-  
-  // Meses em português
-  const mesesNomes = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-  ];
-  
-  const anos = [2025, 2026, 2027, 2028, 2029, 2030];
-  
-  // Para cada mês (1-12)
-  for (let mes = 1; mes <= 12; mes++) {
-    const mesPadrao = String(mes).padStart(2, '0');
-    const nomeMes = mesesNomes[mes - 1];
-    
-    let temVenda = false;
-    for (const ano of anos) {
-      if (vendasPorMesAno[`${ano}-${mesPadrao}`]) {
-        temVenda = true;
-        break;
-      }
-    }
-    
-    if (!temVenda) continue; // Pula meses sem vendas
-    
-    const tr = document.createElement('tr');
-    tr.style.borderBottom = '1px solid #e0e0e0';
-    
-    // Célula do mês
-    const tdMes = document.createElement('td');
-    tdMes.textContent = nomeMes;
-    tdMes.style.padding = '10px';
-    tdMes.style.fontWeight = '600';
-    tr.appendChild(tdMes);
-    
-    // Células para cada ano
-    for (const ano of anos) {
-      const chave = `${ano}-${mesPadrao}`;
-      const valor = vendasPorMesAno[chave] || 0;
-      
-      // Calcular variação (comparar com MÊS ANTERIOR do MESMO ano)
-      let variacao = null;
-      let percentualVariacao = 0;
-      let mostrarZero = false;
-      
-      if (mes > 1) {
-        // Tem mês anterior no mesmo ano
-        const mesAnterior = String(mes - 1).padStart(2, '0');
-        const chaveAnterior = `${ano}-${mesAnterior}`;
-        const valorAnterior = vendasPorMesAno[chaveAnterior] || 0;
-        
-        // Se não tem valor no mês anterior, mostra 0 e marca como "zero"
-        if (valorAnterior === 0) {
-          mostrarZero = true;
-          if (valor > 0) {
-            variacao = valor; // Tinha 0, agora tem valor
-            percentualVariacao = 100;
-          } else {
-            variacao = 0;
-            percentualVariacao = 0;
-          }
-        } else {
-          variacao = valor - valorAnterior;
-          percentualVariacao = ((variacao / valorAnterior) * 100).toFixed(1);
-        }
-      }
-      
-      const td = document.createElement('td');
-      td.style.padding = '10px';
-      td.style.textAlign = 'center';
-      
-      if (valor > 0) {
-        let html = `R$ ${valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
-        
-        // Adicionar seta e cor de variação (apenas se não for janeiro)
-        if (variacao !== null) {
-          if (mostrarZero) {
-            // Mês anterior teve 0 (sem dados) - mostrar em azul
-            html += `<br><span style="color: #3498db; font-weight: bold; font-size: 0.9em;"> 0 </span>`;
-            td.style.backgroundColor = '#ebf5fb';
-          } else if (variacao > 0) {
-            // Subiu 📈
-            html += `<br><span style="color: #2ecc71; font-weight: bold; font-size: 0.9em;"> +${percentualVariacao}%</span>`;
-            td.style.backgroundColor = '#e8f8f5';
-          } else if (variacao < 0) {
-            // Caiu 📉
-            html += `<br><span style="color: #e74c3c; font-weight: bold; font-size: 0.9em;"> ${percentualVariacao}%</span>`;
-            td.style.backgroundColor = '#fadbd8';
-          } else {
-            // Igual
-            html += `<br><span style="color: #95a5a6; font-weight: bold; font-size: 0.9em;"> 0%</span>`;
-            td.style.backgroundColor = '#f5f5f5';
-          }
-        } else {
-          // Janeiro - sem comparação (é o primeiro mês do ano)
-          td.style.backgroundColor = '#f0f7ff';
-        }
-        
-        td.innerHTML = html;
-        td.style.color = '#21808d';
-        td.style.fontWeight = '600';
-      } else {
-        td.textContent = '-';
-        td.style.color = '#999';
-      }
-      
-      tr.appendChild(td);
-    }
-    
-    tbody.appendChild(tr);
-  }
-  
-  // Se não houver vendas, mostrar mensagem
-  if (tbody.children.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="padding: 20px; text-align: center; color: #999;">Nenhuma venda registrada no período.</td></tr>';
-  }
+  const totais = calcularVendasPorMesAno();
+  const lista = document.getElementById('comparacao-lista');
+  const anos = [...new Set(Object.keys(totais).map(k => k.slice(0, 4)))].sort();
+  if (!anos.length) { lista.innerHTML = '<p>Nenhuma venda registrada ainda.</p>'; return; }
+  const ano = anos.includes(window._anoComparado) ? window._anoComparado : anos[anos.length - 1];
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const meses = Object.keys(totais).filter(k => k.startsWith(ano)).sort();
+  const maior = Math.max(...Object.values(totais), 1);
+  // variação em relação a outro mês; sem dado anterior, não mostra nada
+  const variacao = (atual, chave, rotulo) => {
+    if (!totais[chave]) return '';
+    const p = (atual - totais[chave]) / totais[chave] * 100;
+    return `<small class="${p >= 0 ? 'subiu' : 'caiu'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${rotulo}</small>`;
+  };
+  lista.innerHTML = `<div class="comp-anos">${anos.map(a => `<button type="button" data-ano="${a}" class="${a === ano ? 'ativo' : ''}">${a}</button>`).join('')}</div>
+    <p class="comp-total">Total de ${ano}: <strong>${brl(meses.reduce((t, k) => t + totais[k], 0))}</strong></p>`
+    + meses.map(k => {
+      const d = new Date(k + '-01T00:00:00');
+      const nome = d.toLocaleDateString('pt-BR', { month: 'long' });
+      d.setMonth(d.getMonth() - 1);
+      const anterior = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const anoPassado = `${ano - 1}${k.slice(4)}`;
+      return `<div class="comp-mes">
+        <div class="comp-linha"><b>${nome}</b><strong>${brl(totais[k])}</strong></div>
+        <div class="comp-barra"><i style="width:${Math.max(0, totais[k] / maior * 100)}%"></i></div>
+        <div class="comp-linha">${variacao(totais[k], anterior, 'vs mês anterior')}${variacao(totais[k], anoPassado, 'vs ' + (ano - 1))}</div>
+      </div>`;
+    }).join('');
+  lista.onclick = e => {
+    if (!e.target.dataset.ano) return;
+    window._anoComparado = e.target.dataset.ano;
+    preencherTabelaComparacao();
+  };
 }
 
 // Botão para abrir modal de comparação
@@ -1162,3 +1075,34 @@ document.getElementById('modal-compare-vendas').addEventListener('click', functi
   };
   painel.addEventListener('click', () => setTimeout(marcar));
 });
+
+// ===== Comparação em tabela: anos lado a lado, mês fixo =====
+function preencherTabelaAnos() {
+  const totais = calcularVendasPorMesAno();
+  const anos = [...new Set(Object.keys(totais).map(k => k.slice(0, 4)))].sort();
+  const area = document.getElementById('comparacao-tabela');
+  if (!anos.length) { area.innerHTML = '<p>Nenhuma venda registrada ainda.</p>'; return; }
+  const chave = (a, m) => `${a}-${String(m).padStart(2, '0')}`;
+  const linhas = Array.from({ length: 12 }, (_, i) => i + 1)
+    .filter(m => anos.some(a => totais[chave(a, m)]))
+    .map(m => {
+      const nome = new Date(2000, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+      return `<tr><th scope="row">${nome}</th>` + anos.map(a => {
+        const v = totais[chave(a, m)];
+        if (!v) return '<td>-</td>';
+        const antes = m > 1 && totais[chave(a, m - 1)];
+        const p = antes ? (v - antes) / antes * 100 : null;
+        const classe = p === null ? '' : p >= 0 ? 'subiu' : 'caiu';
+        return `<td class="${classe}">${v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${p === null ? '' : `<small>${p >= 0 ? '+' : ''}${p.toFixed(1).replace('.', ',')}%</small>`}</td>`;
+      }).join('') + '</tr>';
+    }).join('');
+  area.innerHTML = `<div class="comp-rolagem"><table class="comp-tabela"><thead><tr><th>Mês</th>${anos.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+document.getElementById('btn-compare-vendas-mensais').addEventListener('click', preencherTabelaAnos);
+document.getElementById('comparacao-visao').onclick = e => {
+  const visao = e.target.dataset.visao;
+  if (!visao) return;
+  [...e.currentTarget.children].forEach(b => b.classList.toggle('ativo', b === e.target));
+  document.getElementById('comparacao-tabela').hidden = visao !== 'tabela';
+  document.getElementById('comparacao-lista').hidden = visao !== 'lista';
+};
