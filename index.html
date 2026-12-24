@@ -433,29 +433,12 @@
   <div class="modal__overlay">
     <div class="modal__content modal__content--wide">
       <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
-        📊 Comparação Mensal de Vendas (2025-2030)
+        📊 Comparação Mensal
         <button onclick="document.getElementById('modal-compare-vendas').classList.add('hidden'); document.getElementById('modal-compare-vendas').style.display='none'; document.body.style.overflow = '';" 
           style="margin-left: auto; background: none; border: none; font-size: 1.2em; cursor: pointer; color: #666;">✕</button>
       </h3>
       
-      <div class="table-scroll">
-        <table id="tabela-comparacao-vendas">
-          <thead style="background: #f0f7ff; border-bottom: 2px solid #21808d;">
-            <tr>
-              <th style="padding: 10px; text-align: left; font-weight: 600;">Mês</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2025</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2026</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2027</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2028</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2029</th>
-              <th style="padding: 10px; text-align: center; font-weight: 600;">2030</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-comparacao-vendas">
-            <!-- Será preenchido dinamicamente -->
-          </tbody>
-        </table>
-      </div>
+      <div id="comparacao-visao" class="comp-anos"><button type="button" data-visao="tabela" class="ativo">Tabela</button><button type="button" data-visao="lista">Lista</button></div><div id="comparacao-tabela"></div><div id="comparacao-lista" hidden></div>
     </div>
   </div>
 </div>
