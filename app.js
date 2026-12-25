@@ -1336,3 +1336,102 @@ function updateEmployeeSuggestionsModal() {
   const limpar = () => { aberto = false; caixa.innerHTML = ''; };
   document.getElementById('form-add-record').addEventListener('reset', limpar);
 })();
+
+// ===== Feriados em vermelho (nacionais, estadual de SP e municipal de Praia Grande) =====
+(() => {
+  const FIXOS = { '01-01': 'Confraternização Universal', '01-19': 'Aniversário de Praia Grande', '04-21': 'Tiradentes',
+    '05-01': 'Dia do Trabalho', '07-09': 'Revolução Constitucionalista (SP)', '09-07': 'Independência do Brasil',
+    '10-12': 'Nossa Senhora Aparecida', '11-02': 'Finados', '11-15': 'Proclamação da República',
+    '11-20': 'Dia da Consciência Negra', '12-25': 'Natal', '12-31': 'Réveillon' };
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const dois = n => String(n).padStart(2, '0');
+
+  // Datas móveis, contadas em dias a partir do domingo de Páscoa
+  const MOVEIS = { '-50': 'Sábado de Carnaval', '-49': 'Domingo de Carnaval', '-48': 'Segunda de Carnaval', '-47': 'Terça de Carnaval',
+    '-2': 'Sexta-feira Santa', '0': 'Páscoa', '60': 'Corpus Christi' };
+  function pascoa(ano) {
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+    const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = (h + l - 7 * m + 114) % 31 + 1;
+    return Date.UTC(ano, mes - 1, dia);
+  }
+  const nomeFeriado = iso => FIXOS[iso.slice(5)] || MOVEIS[(Date.parse(iso) - pascoa(+iso.slice(0, 4))) / 864e5] || '';
+
+  const padrao = new RegExp(`(\\d{2}/\\d{2}/\\d{4}|\\d{1,2} de (?:${MESES.join('|')}) de \\d{4})`, 'i');
+  function paraIso(t) {
+    if (t.includes('/')) return t.split('/').reverse().join('-');
+    const [dia, mes, ano] = t.split(' de ');
+    return `${ano}-${dois(MESES.indexOf(mes.toLowerCase()) + 1)}-${dois(dia)}`;
+  }
+
+  function marcarTexto(no) {
+    const pai = no.parentElement;
+    if (!pai || pai.closest('script,style,option,textarea,.dia,#balao-feriado')) return;
+    const partes = no.nodeValue.split(padrao);
+    if (partes.length < 2) return;
+    no.replaceWith(...partes.map((t, i) => {
+      if (!(i % 2)) return t;
+      const s = document.createElement('span');
+      s.className = nomeFeriado(paraIso(t)) ? 'dia feriado' : 'dia';
+      s.dataset.data = paraIso(t);
+      s.textContent = t;
+      return s;
+    }));
+  }
+  function marcar(no) {
+    if (no.nodeType === 3) return marcarTexto(no);
+    if (no.nodeType !== 1) return;
+    [no, ...no.querySelectorAll('[data-data]')].forEach(el => {
+      if (!el.dataset.data) return;
+      el.classList.add('dia');
+      el.classList.toggle('feriado', !!nomeFeriado(el.dataset.data));
+    });
+    [...no.childNodes].forEach(marcar);
+  }
+
+  const balao = document.createElement('div');
+  balao.id = 'balao-feriado';
+  balao.hidden = true;
+  balao.setAttribute('role', 'status');
+
+  document.addEventListener('click', e => {
+    const alvo = e.target.closest('.dia');
+    balao.hidden = true;
+    if (!alvo) return;
+    e.stopPropagation();
+    const iso = alvo.dataset.data;
+    const texto = new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const feriado = nomeFeriado(iso);
+    balao.textContent = `${texto.charAt(0).toUpperCase() + texto.slice(1)}.${feriado ? ' ' + feriado : ''}`;
+    balao.hidden = false;
+    const r = alvo.getBoundingClientRect();
+    balao.style.left = Math.max(8, Math.min(r.left, window.innerWidth - balao.offsetWidth - 8)) + 'px';
+    balao.style.top = (r.bottom + 8) + 'px';
+  }, true);
+  window.addEventListener('scroll', () => balao.hidden = true, true);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.appendChild(balao);
+    marcar(document.body);
+    new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? marcar(m.target) : m.addedNodes.forEach(marcar)))
+      .observe(document.body, { childList: true, characterData: true, subtree: true });
+  });
+})();
+
+// ===== Temperatura atual em Praia Grande (dados: Open-Meteo) =====
+document.addEventListener('DOMContentLoaded', () => {
+  const cabecalho = document.querySelector('header.header');
+  if (!cabecalho || !window.fetch) return;
+  const caixa = document.createElement('div');
+  caixa.id = 'temperatura';
+  caixa.title = 'Praia Grande - SP (Open-Meteo)';
+  cabecalho.appendChild(caixa);
+  const atualizar = () => fetch('https://api.open-meteo.com/v1/forecast?latitude=-24.006&longitude=-46.403&current=temperature_2m&timezone=America%2FSao_Paulo')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { caixa.innerHTML = `<strong>${Math.round(d.current.temperature_2m)}°C</strong><small>Praia Grande</small>`; })
+    .catch(() => { caixa.textContent = ''; });
+  atualizar();
+  setInterval(atualizar, 15 * 60 * 1000);
+});
