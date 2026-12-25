@@ -96,7 +96,7 @@ function renderVendasDia() {
       html += `<li class="venda-mes"><span>${d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><strong>${brl(total)}</strong></li>`;
     }
     html += `<li class="venda-item">
-      <div class="venda-dia"><b>${venda.data.slice(8)}</b><small>${d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small></div>
+      <div class="venda-dia"><b data-data="${venda.data}">${venda.data.slice(8)}</b><small>${d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small></div>
       <div class="venda-info"><strong>${brl(venda.valor)}</strong>${venda.obs ? `<small>${esc(venda.obs)}</small>` : ''}</div>
       <button class="venda-acao btn-editar-venda-dia" data-idx="${realIdx}" aria-label="Editar venda">✏️</button>
       <button class="venda-acao btn-excluir-venda-dia" data-idx="${realIdx}" aria-label="Excluir venda">🗑️</button>
