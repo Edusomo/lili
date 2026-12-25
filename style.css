@@ -1918,3 +1918,13 @@ select.form-control {
 .comp-tabela td.subiu { background: rgba(26, 138, 80, 0.1); } .comp-tabela td.caiu { background: rgba(201, 48, 63, 0.12); }
 .comp-tabela td.subiu, .comp-tabela td.caiu { color: var(--color-text); }
 .comp-tabela .subiu small { color: #1a8a50; } .comp-tabela .caiu small { color: #c9303f; }
+
+/* ===== Feriados e temperatura ===== */
+.feriado { color: #d62839 !important; font-weight: 700; cursor: pointer; }
+.venda-dia b.feriado { background: #fff; border-radius: 6px; padding: 0 5px; }
+#balao-feriado { position: fixed; z-index: 4000; max-width: min(280px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 12px; background: #17333a; color: #fff; font-size: var(--font-size-sm); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+#balao-feriado[hidden] { display: none; }
+#temperatura { position: absolute; top: 14px; right: calc(50% + 40px); display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+#temperatura strong { font-size: var(--font-size-xl); }
+#temperatura small { color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
+.dia { cursor: pointer; }
