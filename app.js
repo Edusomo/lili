@@ -1357,7 +1357,7 @@ function updateEmployeeSuggestionsModal() {
     const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = (h + l - 7 * m + 114) % 31 + 1;
     return Date.UTC(ano, mes - 1, dia);
   }
-  const nomeFeriado = iso => FIXOS[iso.slice(5)] || MOVEIS[(Date.parse(iso) - pascoa(+iso.slice(0, 4))) / 864e5] || '';
+  const nomeFeriado = window.nomeFeriado = iso => FIXOS[iso.slice(5)] || MOVEIS[(Date.parse(iso) - pascoa(+iso.slice(0, 4))) / 864e5] || '';
 
   const padrao = new RegExp(`(\\d{2}/\\d{2}/\\d{4}|\\d{1,2} de (?:${MESES.join('|')}) de \\d{4})`, 'i');
   function paraIso(t) {
