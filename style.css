@@ -1928,3 +1928,38 @@ select.form-control {
 #temperatura strong { font-size: var(--font-size-xl); }
 #temperatura small { color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
 .dia { cursor: pointer; }
+
+/* ===== Agenda ===== */
+.agenda { max-width: 600px; margin: 16px auto 0; padding: 0 4px 96px; }
+.ag-topo { display: flex; align-items: center; justify-content: space-between; }
+.ag-topo h2 { margin: 0; text-transform: capitalize; }
+.ag-topo button { width: 48px; height: 48px; font-size: 28px; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+#ag-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; text-align: center; }
+#ag-grade button { position: relative; min-height: 68px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font-size: 18px; cursor: pointer; }
+#ag-grade button.foi { background: rgba(33, 150, 83, 0.16); }
+#ag-grade button.faltou { background: rgba(201, 48, 63, 0.18); border-style: dashed; border-color: #c9303f; }
+#ag-grade button.hoje strong { text-decoration: underline; text-underline-offset: 3px; }
+#ag-grade button.sel { border: 3px solid var(--color-primary); }
+#ag-grade em { position: absolute; top: -4px; right: -3px; min-width: 20px; border-radius: 10px; background: #1976d2; color: #fff; font: 700 12px/20px sans-serif; }
+#ag-dia { margin: 20px 0 4px; text-transform: capitalize; }
+#ag-form { display: flex; gap: 8px; }
+#ag-form input { flex: 1; min-width: 0; font-size: 16px; }
+#ag-lista { list-style: none; padding: 0; }
+#ag-lista li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+#ag-lista label { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 40px; overflow-wrap: anywhere; }
+#ag-lista input { width: 24px; height: 24px; flex: none; }
+#ag-lista input:checked + span { text-decoration: line-through; opacity: 0.6; }
+#ag-lista button { min-width: 44px; min-height: 44px; border: 0; background: none; cursor: pointer; }
+.ag-bolinha { position: absolute; top: 0; right: -4px; z-index: 3; min-width: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #d62839; color: #fff; font: normal 700 12px/20px sans-serif; text-align: center; }
+.ag-bolinha[hidden] { display: none; }
+#ag-grade button.foi, .ag-legenda .v { background: #9fdcb4; border: 2px solid #219653; color: #111; }
+#ag-grade button.faltou, .ag-legenda .n { background: #ffe680; border: 2px solid #d4a800; color: #111; }
+#ag-grade button.ag-feriado, .ag-legenda .f { background: #f5a3a8; border: 2px solid #c9303f; color: #111; }
+#ag-grade button.sel { border: 3px solid var(--color-primary); }
+.ag-legenda { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.ag-legenda span { display: flex; align-items: center; gap: 6px; }
+.ag-legenda i { width: 18px; height: 18px; border-radius: 4px; box-sizing: border-box; }
+#ag-form { flex-wrap: wrap; }
+#ag-form #ag-texto { flex-basis: 100%; }
+#ag-form #ag-hora { width: auto; font-size: 16px; }
+#ag-cancelar[hidden] { display: none; }
