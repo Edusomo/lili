@@ -7,6 +7,9 @@
   let dia = formatDateInput(new Date());
   let tarefas = ler('tarefasAgenda');
   let editando = null;
+  // Marcação manual: true = trabalhei, false = não trabalhei
+  let marcas = {};
+  try { marcas = JSON.parse(localStorage.getItem('diasTrabalho')) || {}; } catch {}
   const feriado = d => window.nomeFeriado ? window.nomeFeriado(d) : '';
   function limparForm() {
     editando = null;
@@ -18,7 +21,7 @@
   // Bolinha: tarefas pendentes de hoje e atrasadas
   function bolinha(hoje) {
     const n = tarefas.filter(t => !t.feita && t.data <= hoje).length;
-    const icone = document.querySelector('.tab[data-section="agenda"] .icon');
+    const icone = document.querySelector('.tab[data-section="vendas"] .icon');
     let b = icone.querySelector('.ag-bolinha');
     if (!b) b = icone.appendChild(Object.assign(document.createElement('i'), { className: 'ag-bolinha' }));
     b.textContent = n > 99 ? '99+' : n;
@@ -46,28 +49,38 @@
     ler('vendasDia').forEach(v => vendas[v.data] = (vendas[v.data] || 0) + Number(v.valor));
     // Só sinaliza a partir da primeira venda registrada
     const inicio = Object.keys(vendas).sort()[0];
-    const semTrabalho = d => inicio && d > inicio && d < hoje && !(d in vendas) && !feriado(d);
+    const trabalhou = d => d in marcas ? marcas[d] : d in vendas;
+    const semTrabalho = d => d in marcas ? !marcas[d] : inicio && d > inicio && d < hoje && !(d in vendas) && !feriado(d);
 
     const ano = mes.getFullYear(), m = mes.getMonth();
-    $('ag-titulo').textContent = mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    $('ag-titulo').textContent = `${mes.toLocaleDateString('pt-BR', { month: 'long' })} ${ano}`;
     let html = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(s => `<b>${s}</b>`).join('');
     html += '<span></span>'.repeat(mes.getDay());
     let faltas = 0;
     for (let n = 1; n <= new Date(ano, m + 1, 0).getDate(); n++) {
       const d = formatDateInput(new Date(ano, m, n));
       const pend = tarefas.filter(t => t.data === d && !t.feita).length;
-      const cor = feriado(d) ? 'ag-feriado' : d in vendas ? 'foi' : semTrabalho(d) ? 'faltou' : '';
+      const cor = !(d in marcas) && feriado(d) ? 'ag-feriado' : trabalhou(d) ? 'foi' : semTrabalho(d) ? 'faltou' : '';
       const classes = [d === hoje && 'hoje', d === dia && 'sel', cor].filter(Boolean).join(' ');
       if (semTrabalho(d)) faltas++;
-      const info = feriado(d) ? `, feriado: ${feriado(d)}` : d in vendas ? ', trabalhou' : semTrabalho(d) ? ', não trabalhou' : '';
+      const info = (feriado(d) ? `, feriado: ${feriado(d)}` : '') + (trabalhou(d) ? ', trabalhou' : semTrabalho(d) ? ', não trabalhou' : '');
       html += `<button type="button" data-dia="${d}" class="${classes}" aria-label="${n}${info}${pend ? `, ${pend} tarefas` : ''}">
-        <strong>${n}</strong>${pend ? `<em>${pend}</em>` : ''}</button>`;
+        <strong>${n}</strong>${d in vendas ? `<small>${vendas[d].toLocaleString('pt-BR', { notation: 'compact' })}</small>` : ''}${pend ? `<em>${pend}</em>` : ''}</button>`;
     }
     $('ag-grade').innerHTML = html;
     $('ag-resumo').textContent = faltas ? `${faltas} dia(s) sem trabalho neste mês` : '';
 
     $('ag-dia').textContent = new Date(dia + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('ag-status').textContent = [feriado(dia) && `Feriado: ${feriado(dia)}`, dia in vendas ? `Venda do dia: ${brl(vendas[dia])}` : semTrabalho(dia) && 'Não houve trabalho'].filter(Boolean).join(' · ');
+    $('ag-status').textContent = [feriado(dia) && `Feriado: ${feriado(dia)}`, dia in vendas ? `Venda do dia: ${brl(vendas[dia])}` : trabalhou(dia) ? 'Trabalhei' : semTrabalho(dia) && 'Não trabalhei'].filter(Boolean).join(' · ');
+
+    $('ag-vendas').innerHTML = '';
+    ler('vendasDia').forEach((v, i) => {
+      if (v.data !== dia) return;
+      const li = document.createElement('li');
+      li.innerHTML = `<span></span><button type="button" class="btn-editar-venda-dia" data-idx="${i}" aria-label="Editar venda">✏️</button><button type="button" class="btn-excluir-venda-dia" data-idx="${i}" aria-label="Excluir venda">🗑️</button>`;
+      li.querySelector('span').textContent = brl(Number(v.valor)) + (v.obs ? ` - ${v.obs}` : '');
+      $('ag-vendas').appendChild(li);
+    });
 
     const lista = $('ag-lista');
     lista.innerHTML = '';
@@ -103,7 +116,47 @@
     render();
   }
 
+  // Segurar o dedo num dia abre as opções
+  let espera, segurou = false, marcando;
+  const janela = $('ag-marcar');
+  function abrirMarcar(d) {
+    clearTimeout(espera);
+    if (d > formatDateInput(new Date()) || janela.open) return;
+    segurou = true;
+    marcando = d;
+    $('ag-marcar-dia').textContent = d.split('-').reverse().join('/');
+    janela.showModal();
+    document.documentElement.classList.add('ag-travado');
+  }
+  const botaoDia = e => e.target.closest('button[data-dia]');
+  $('ag-grade').onpointerdown = e => {
+    const b = botaoDia(e);
+    segurou = false;
+    clearTimeout(espera);
+    if (b) espera = setTimeout(() => abrirMarcar(b.dataset.dia), 500);
+  };
+  $('ag-grade').onpointerup = $('ag-grade').onpointercancel = $('ag-grade').onpointerleave = () => clearTimeout(espera);
+  $('ag-grade').oncontextmenu = e => {
+    const b = botaoDia(e);
+    if (b) { e.preventDefault(); abrirMarcar(b.dataset.dia); }
+  };
+  // Impede a tela de se mover enquanto segura o dedo ou escolhe a opção
+  const travar = e => { if ((segurou || janela.open) && e.cancelable) e.preventDefault(); };
+  $('ag-grade').addEventListener('touchmove', travar, { passive: false });
+  janela.addEventListener('touchmove', travar, { passive: false });
+  janela.addEventListener('close', () => document.documentElement.classList.remove('ag-travado'));
+  janela.onclick = e => {
+    const op = e.target.dataset.marca;
+    if (op) {
+      marcas[marcando] = op === 'sim';
+      localStorage.setItem('diasTrabalho', JSON.stringify(marcas));
+      render();
+    }
+    if (op || e.target === janela) janela.close();
+  };
+
   $('ag-grade').onclick = e => {
+    if (segurou) { segurou = false; return; }
     const b = e.target.closest('button[data-dia]');
     if (b) { dia = b.dataset.dia; limparForm(); render(); }
   };
@@ -121,9 +174,38 @@
     limparForm();
     salvar();
   };
-  document.querySelector('.tab[data-section="agenda"]').addEventListener('click', render);
   // Atualiza ao voltar para o app (ex.: no dia seguinte)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  // Registrar venda usando o mesmo formulário da lista
+  $('ag-form-venda').onsubmit = e => {
+    e.preventDefault();
+    $('venda-dia-data').value = dia;
+    $('venda-dia-valor').value = $('ag-valor').value;
+    $('venda-dia-obs').value = $('ag-obs').value;
+    $('form-venda-dia').requestSubmit();
+    e.target.reset();
+  };
+  // No formato agenda, o filtro leva até a data escolhida
+  $('btn-apply-vendas-date-filter').addEventListener('click', () => {
+    const d = $('vendas-date-filter-input').value;
+    if (!d) return;
+    dia = d;
+    mes = new Date(d.slice(0, 7) + '-01T00:00:00');
+    limparForm();
+    render();
+  });
+  // Lembra o último formato escolhido
+  function mostrar(visao) {
+    localStorage.setItem('vendasVisao', visao);
+    $('vendas').classList.toggle('ver-lista', visao === 'lista');
+    $('vendas').classList.toggle('ver-agenda', visao !== 'lista');
+    document.querySelectorAll('.visao button').forEach(b => b.setAttribute('aria-pressed', b.dataset.visao === visao));
+    renderVendasDia();
+  }
+  document.querySelectorAll('.visao button').forEach(b => b.onclick = () => mostrar(b.dataset.visao));
+  window.renderAgenda = render;
+  mostrar(localStorage.getItem('vendasVisao') || 'agenda');
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   render();
 })();
