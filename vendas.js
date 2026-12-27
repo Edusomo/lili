@@ -61,6 +61,7 @@ let vendasDiaDateFilter = null; // Filtro de data para vendas do dia
 function renderVendasDia() {
   const ul = document.getElementById('lista-venda-dia');
   if (!ul) return;
+  if (window.renderAgenda) window.renderAgenda();
   ul.innerHTML = '';
   // Ordena por data decrescente
   let sorted = [...vendasDia].sort((a, b) => new Date(b.data) - new Date(a.data));
@@ -168,16 +169,6 @@ document.addEventListener('click', function(e) {
     idxParaExcluir = parseInt(e.target.dataset.idx, 10);
     document.getElementById('modal-excluir-venda-dia').classList.remove('hidden');
     document.getElementById('modal-excluir-venda-dia').style.display = 'block';
-  }
-  if (e.target.classList.contains('btn-editar-venda-dia')) {
-    const idx = parseInt(e.target.dataset.idx, 10);
-    const venda = vendasDia[idx];
-    document.getElementById('editar-venda-dia-data').value = venda.data;
-    document.getElementById('editar-venda-dia-valor').value = venda.valor;
-    document.getElementById('editar-venda-dia-obs').value = venda.obs || '';
-    editVendaIdx = idx;
-    document.querySelector('#form-venda-dia button[type="submit"]').textContent = 'Salvar';
-    window.scrollTo({ top: document.getElementById('form-venda-dia').offsetTop - 40, behavior: 'smooth' });
   }
 });
 
