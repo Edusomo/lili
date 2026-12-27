@@ -1963,3 +1963,39 @@ select.form-control {
 #ag-form #ag-texto { flex-basis: 100%; }
 #ag-form #ag-hora { width: auto; font-size: 16px; }
 #ag-cancelar[hidden] { display: none; }
+.visao { display: flex; gap: 8px; margin-bottom: 12px; }
+.visao button { flex: 1; min-height: 46px; font-size: 16px; font-weight: 600; border: 2px solid var(--color-primary); border-radius: 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.visao button[aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+#vendas.ver-agenda #caixa-grafico, #vendas.ver-agenda #bloco-lista, #vendas.ver-lista .agenda { display: none; }
+#ag-grade small { font-size: 11px; line-height: 1; }
+#ag-vendas { list-style: none; padding: 0; }
+#ag-vendas li { display: flex; align-items: center; gap: 4px; }
+#ag-vendas span { flex: 1; overflow-wrap: anywhere; }
+#ag-vendas button { min-width: 44px; min-height: 44px; border: 0; background: none; cursor: pointer; }
+#ag-form-venda { display: flex; flex-wrap: wrap; gap: 8px; }
+#ag-form-venda input { flex: 1; min-width: 120px; font-size: 16px; }
+#ag-form-venda button { flex-basis: 100%; }
+#ag-grade button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#ag-grade button.hoje { background: #1976d2; border-color: #0d47a1; color: #fff; }
+#ag-grade button.hoje strong { text-decoration: none; }
+#ag-grade em { background: #333; }
+#ag-grade small { font-size: 14px; font-weight: 800; }
+#ag-vendas { list-style: disc; padding-left: 22px; }
+#ag-vendas li { display: list-item; }
+#ag-vendas li span { display: inline-block; vertical-align: middle; max-width: calc(100% - 100px); }
+#ag-vendas li button { vertical-align: middle; }
+#ag-marcar { border: 0; border-radius: 14px; padding: 0; background: var(--color-surface); color: var(--color-text); }
+#ag-marcar div { display: flex; flex-direction: column; gap: 10px; padding: 20px; min-width: 220px; text-align: center; }
+#ag-marcar button { min-height: 50px; font-size: 18px; border-radius: 10px; border: 2px solid #219653; background: #9fdcb4; color: #111; }
+#ag-marcar button[data-marca="nao"] { border-color: #d4a800; background: #ffe680; }
+#ag-marcar::backdrop { background: rgba(0,0,0,0.5); }
+#ag-grade small { font-size: 11px; font-weight: 400; }
+#ag-status { font-size: 22px; font-weight: 800; }
+#ag-dia { text-transform: none; }
+#ag-dia::first-letter { text-transform: uppercase; }
+.agenda { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.agenda input { user-select: text; -webkit-user-select: text; }
+html.ag-travado, html.ag-travado body { overflow: hidden; overscroll-behavior: none; }
+/* Selecionado igual ao cartão de Parceiros */
+.visao button { border: 2px solid var(--color-border); }
+.visao button[aria-pressed="true"] { border: 2.5px solid var(--color-primary); background: #eaf6fa; color: #13343b; }
