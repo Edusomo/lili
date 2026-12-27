@@ -13,6 +13,7 @@ class BackupSystem {
       'parceiroPrecosGelo',
       'vendasDia',
       'tarefasAgenda',
+      'diasTrabalho',
       'blocoNotas',
       'blocoNotasFontSize'
     ];
